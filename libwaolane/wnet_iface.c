@@ -153,6 +153,11 @@ const byte* wnet_iface_get_mac_addr(const wnet_iface_t* self)
 	return self->macAddr;
 }
 
+void wnet_iface_set_mac_addr(wnet_iface_t* self, const byte* const mac_addr)
+{
+	memcpy(self->macAddr, mac_addr, ETHER_ADDR_LEN);
+}
+
 int wnet_iface_compare(const wnet_iface_t* self, int ifindex,
 	const char* ifname, sa_family_t sa_family)
 {
