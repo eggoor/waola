@@ -245,8 +245,14 @@ static int do_reveal_mac_addr(int fd, size_t buf_size, byte* const mac_addr)
 			continue;
 		}
 
-		rc = ETIMEDOUT;
 		ssize_t resp_len = read(fd, buffer, buf_size);
+
+		if (resp_len < 0) {
+			rc = errno;
+			continue;
+		}
+
+		rc = ETIMEDOUT;
 		const byte* ptr = buffer;
 
 		while (resp_len >= (ssize_t)sizeof(struct bpf_hdr)) {
