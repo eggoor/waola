@@ -17,6 +17,7 @@ include/wstr_u.h \
 \
 pch.c \
 pch.h \
+pch_m.h \
 pch_u.h \
 waolash.c \
 waolash_u.c \
