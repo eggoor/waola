@@ -113,9 +113,6 @@ int wdiscoverer_iface_free(wdiscoverer_iface_t* self, BOOL join_thread)
 		wevent_wait(self->discoveryScheduledEvent, INFINITE);
 	}
 
-	wdiscoverer_iface_free_discovery_scheduled_event(self);
-	wmutex_free(self->discoveryScheduledEventMutex);
-
 	wnet_iface_wait_for_warper_listening_finished(self->netIface, join_thread);
 
 	if (self->thread) {
@@ -126,7 +123,11 @@ int wdiscoverer_iface_free(wdiscoverer_iface_t* self, BOOL join_thread)
 		}
 		self->thread = NULL;
 	}
-	
+
+	// The thread uses the event and its mutex, so free them after joining it
+	wdiscoverer_iface_free_discovery_scheduled_event(self);
+	wmutex_free(self->discoveryScheduledEventMutex);
+
 	wdiscoverer_host_t* drh = wcont4r_get_first_s(self->hostDiscovererList);
 
 	while (drh) {
