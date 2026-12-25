@@ -5,7 +5,7 @@ Project consists of several written in C11 libraries, platform-agnostic command 
 
 Waola is designed to be built natively, run fast, consume as less system resources as possible and with an eye to be easily ported to any platform having C compiler and TCP/IP stack. The codebase has **no** external dependencies beyond your build system.
 
-Currently supported are Linux, macOS and Windows.
+Currently supported are Linux, FreeBSD, macOS and Windows.
 
 ## Building.
 * Linux
@@ -27,6 +27,26 @@ Currently supported are Linux, macOS and Windows.
     You'll then find installed `/usr/local/bin/waolac` CLI tool and, if you have installed GTK-4, `/usr/local/bin/waolag` GUI frontend.
 
     Cool hackers who have installed [libtool](https://www.gnu.org/software/libtool/), [autoconf](https://www.gnu.org/software/autoconf/) and [automake](https://www.gnu.org/software/automake/) can also use `build.sh` and `build_debug.sh` scripts found in repository root.
+
+* FreeBSD
+
+    Install the build tools; the compiler and `make` are part of the base system:
+
+    ```
+    sudo pkg install autoconf automake libtool pkgconf
+    ```
+
+    Then run from repository root:
+
+    ```
+    ./build.sh --disable-gtk
+    cd release
+    sudo make install
+    ```
+
+    You'll then find installed `/usr/local/bin/waolac` CLI tool. Proven to be built and run on FreeBSD 15.2. `WaolaG` GUI frontend has not been tried on FreeBSD yet.
+
+    The WoL functionality works for any user. Network scanning is performed through [Berkeley Packet Filter](https://en.wikipedia.org/wiki/Berkeley_Packet_Filter) device `/dev/bpf`, which by default only root can open, so run `sudo waolac` to scan.
 
 * macOS
 

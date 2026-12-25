@@ -1,5 +1,8 @@
 #pragma once
 
+#include <sys/socket.h>
+#include <netinet/in.h>
+
 #include <errno.h>
 #include <string.h>
 #include <netdb.h>

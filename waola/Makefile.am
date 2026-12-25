@@ -11,7 +11,7 @@ pkgconfigdir=$(libdir)/pkgconfig
 pkgconfig_DATA=waola@PACKAGE_SUFFIX@.pc
 
 waola@PACKAGE_SUFFIX@.pc:	waola.pc
-	cp $< $@
+	cp waola.pc $@
 
 pkginclude_HEADERS = \
 include/waola_exports_u.h \
