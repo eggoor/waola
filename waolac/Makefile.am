@@ -31,5 +31,7 @@ waolac_LDADD = \
 ../libwaolash/libwaolash_s.la \
 ../libwlog/libwlog_s.la
 
+if !FREEBSD
 install-exec-hook:
 	sudo setcap cap_net_raw+eip $(DESTDIR)$(bindir)/waolac$(EXEEXT)
+endif

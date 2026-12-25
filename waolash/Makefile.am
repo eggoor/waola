@@ -20,7 +20,7 @@ pkgconfigdir=$(libdir)/pkgconfig
 pkgconfig_DATA=waolash@PACKAGE_SUFFIX@.pc
 
 waolash@PACKAGE_SUFFIX@.pc:	waolash.pc
-	cp $< $@
+	cp waolash.pc $@
 
 waolashincludedir = $(includedir)/waolash
 

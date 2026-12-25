@@ -67,5 +67,7 @@ EXTRA_DIST = $(gsettings_SCHEMAS)
 
 @GSETTINGS_RULES@
 
+if !FREEBSD
 install-exec-hook:
 	sudo setcap cap_net_raw+eip $(DESTDIR)$(bindir)/waolag$(EXEEXT)
+endif

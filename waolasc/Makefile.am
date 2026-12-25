@@ -10,7 +10,7 @@ pkgconfigdir=$(libdir)/pkgconfig
 pkgconfig_DATA=waolasc@PACKAGE_SUFFIX@.pc
 
 waolasc@PACKAGE_SUFFIX@.pc:	waolasc.pc
-	cp $< $@
+	cp waolasc.pc $@
 
 waolascincludedir = $(includedir)/waolasc
 

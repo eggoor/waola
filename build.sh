@@ -1,4 +1,4 @@
-#!/bin/bash
+#!/bin/sh
 
 libtoolize || { echo "libtoolize failed" 1>&2; exit 1; }
 aclocal || { echo "aclocal failed" 1>&2; exit 1; }
