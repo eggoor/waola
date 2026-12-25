@@ -22,6 +22,14 @@ int warper_setup_communication_device(warper_t* self, const wnet_iface_t* const 
 		}
 	}
 
+#if defined(__APPLE__)
+	if (EACCES == rc) {
+		wlog_if_level(wll_warning, "%s: no permission to open /dev/bpf* devices, which are necessary for network scanning.\n"
+			"Run Waola with sudo or adjust the permissions with macOsBpf/install_daemon.sh, see README.md\n",
+			ifname);
+	}
+#endif
+
 	return rc;
 }
 
