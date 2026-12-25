@@ -23,8 +23,8 @@ BOOL wresolver_sockaddr_name_resolve(const struct sockaddr* sa,
 		
 		if (wlog_get_level() >= wll_warning) {
 			int socket_error = get_socket_error_s();
-			wlog(wll_warning, "getnameinfo returned %d, socket_error %s (%d), hostname buffer == %s\n",
-				rc, wstrerror_s(socket_error), socket_error, buff);
+			wlog(wll_info, "getnameinfo returned %d ('%s'), socket error %d ('%s'), hostname buffer == %s\n",
+				rc, gai_strerror(rc), socket_error, wstrerror_s(socket_error), buff);
 		}
 	}
 	
