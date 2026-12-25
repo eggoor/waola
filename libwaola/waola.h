@@ -26,4 +26,6 @@ static int wake_all_hosts(SOCKET s, struct sockaddr* dest_sa, int dest_sa_len,
 	whost_view_t* const restrict hosts[], size_t count, char* payload);
 static void init_dest_addr(void);
 static char* make_magic_packet(void);
+static void magic_packet_to_string(const char* const restrict packet,
+	char* const restrict str);
 static SOCKET make_socket(wnet_iface_t* const ni, sa_family_t sa_family);

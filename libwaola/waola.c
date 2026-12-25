@@ -10,6 +10,8 @@
 #include "waola.h"
 
 #define MAGIC_PACKET_SIZE 102
+/* Two hex digits per byte plus a separator (or trailing NUL) per 6-byte group */
+#define MAGIC_PACKET_STR_SIZE (2 * MAGIC_PACKET_SIZE + MAGIC_PACKET_SIZE / ETHER_ADDR_LEN)
 #define WOL_PORT 9
 
 static struct sockaddr_in DestinationAddress4;
@@ -325,7 +327,10 @@ static int wake_all_macs(SOCKET s, const struct sockaddr* const restrict dest_sa
 		if (wlog_get_level() >= wll_verbose) {
 			char mac_addr_str[3 * ETHER_ADDR_LEN];
 			wmac_addr_to_string_s(mac_addr, mac_addr_str);
-			wlog(wll_info, "\t sending magic packet for %s\n", mac_addr_str);
+			char packet_str[MAGIC_PACKET_STR_SIZE];
+			magic_packet_to_string(payload, packet_str);
+			wlog(wll_info, "\t broadcasting magic packet for %s: %s\n",
+				mac_addr_str, packet_str);
 		}
 
 		int sentBytes = (int)sendto(s, payload, MAGIC_PACKET_SIZE,
@@ -521,6 +526,25 @@ static void init_dest_addr(void)
 	DestinationAddress6.sin6_family = AF_INET6;
 	DestinationAddress6.sin6_port = htons(WOL_PORT);
 	inet_pton(AF_INET6, "FF02::1", &DestinationAddress6.sin6_addr);
+}
+
+static void magic_packet_to_string(const char* const restrict packet,
+	char* const restrict str)
+{
+	static const char hex_digits[] = "0123456789abcdef";
+	char* pos = str;
+
+	for (int i = 0; i < MAGIC_PACKET_SIZE; ++i) {
+		if (i && i % ETHER_ADDR_LEN == 0) {
+			*pos++ = ' ';
+		}
+
+		const byte b = (byte)packet[i];
+		*pos++ = hex_digits[b >> 4];
+		*pos++ = hex_digits[b & 0x0F];
+	}
+
+	*pos = '\0';
 }
 
 static char* make_magic_packet(void)
