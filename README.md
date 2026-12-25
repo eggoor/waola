@@ -52,7 +52,7 @@ Currently supported are Linux, FreeBSD, macOS and Windows.
 
     You need [Xcode](https://developer.apple.com/xcode/) and its [Command Line Tools](https://developer.apple.com/download/all/).
 
-    The libraries, CLI tool and Objective-C GUI frontend `WaolaO` are proven to be build and run on macOS 12.7.6 Monterey with Xcode 14.2. The `WaolaS`, written in [Swift](https://developer.apple.com/swift/) GUI frontend, requires macOS version >= 14.6 Sonoma; proven to be build with Xcode 15.4 and 16.0.
+    The libraries and CLI tool require macOS version >= 12.0 Monterey, Objective-C GUI frontend `WaolaO` requires macOS version >= 12.7; they are proven to be build and run on macOS 12.7.6 Monterey with Xcode 14.2. The `WaolaS`, written in [Swift](https://developer.apple.com/swift/) GUI frontend, requires macOS version >= 14.6 Sonoma; proven to be build with Xcode 15.4 and 16.0. All of them are also proven to be build and run on macOS 27.2.1 with Xcode 27.3.
 
     Run `./build_mac.sh` from Waola repository root; after script successfully finished you'll find CLI tool `waolac`, GUI frontend `WaolaO.app` and (if Swift requirements are met) `WaolaS.app` GUI frontend in the `Release` subdirectory.
 
@@ -69,6 +69,12 @@ Currently supported are Linux, FreeBSD, macOS and Windows.
         There is an `install_daemon.sh` script in `macOsBpf` subdirectory. It ensures up to `$BPF_COUNT` `/dev/bpf*` devices, changes their permissions so that users belonging to 'admin' group can open them for both reading and writing and installs startup action which will do this on each reboot.
 
         In order to restore default permissions just run `uninstall_daemon.sh` script.  
+
+    + Hidden MAC addresses.
+
+        Since macOS 27 the system may hide MAC addresses of network interfaces from a program and provide `02:00:00:00:00:00` instead. Waola needs the real one: it is the address other hosts send their ARP responses to. So if Waola gets the placeholder, it finds the real address out through the same `/dev/bpf*` devices: sends one small broadcast frame, which other hosts ignore, and reads the source address macOS has put into it. You don't need to do anything for this besides adjusting `/dev/bpf*` permissions as described above.
+
+        If it didn't work, Waola reports that macOS hides the MAC address and doesn't scan through this network interface. In this case run `sudo waolac`: programs run by root get the real addresses. Another way is to build Waola with the 'Network Topology Observation' capability, which is available to members of [Apple Developer Program](https://developer.apple.com/programs/).
 
 * Windows
 
