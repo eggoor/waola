@@ -1,5 +1,5 @@
 /** @file warper_m.c
-* macOS-specific implementation of Waola ARP client.
+* macOS- and FreeBSD-specific (BPF-based) implementation of Waola ARP client.
 */
 
 #include "pch.h"
@@ -167,20 +167,20 @@ int warper_receive(const warper_t* self)
 
 	while ((resp_len = read(fd, buffer, buf_size)) > 0) {
 		wlog(wll_trace, "Received ARP response length == %ld\n", resp_len);
-		if (resp_len >= sizeof(struct bpf_hdr)) {
-			const void* ptr = buffer;
-			const struct bpf_hdr* bpf_hdr = (struct bpf_hdr*)ptr;
-			const size_t reply_size = bpf_hdr->bh_hdrlen + ARPPCKTSIZ;
-			while (resp_len >= reply_size) {
+		const byte* ptr = buffer;
+		// One read() may return several records, each padded to BPF_ALIGNMENT,
+		// which differs between platforms
+		while (resp_len >= (ssize_t)sizeof(struct bpf_hdr)) {
+			const struct bpf_hdr* bpf_hdr = (const struct bpf_hdr*)ptr;
+			const ssize_t record_size = BPF_WORDALIGN(bpf_hdr->bh_hdrlen + bpf_hdr->bh_caplen);
+
+			if (bpf_hdr->bh_caplen >= ARPPCKTSIZ) {
 				const size_t ether_arp_offset = bpf_hdr->bh_hdrlen + sizeof(struct ether_header);
-				struct ether_arp* ether_arp = (struct ether_arp*)(ptr + ether_arp_offset);
-				
-				process_arp_response(self, ether_arp);
-				
-				ptr += reply_size;
-				bpf_hdr = (struct bpf_hdr*)ptr;
-				resp_len -= reply_size;
+				process_arp_response(self, (const struct ether_arp*)(ptr + ether_arp_offset));
 			}
+
+			ptr += record_size;
+			resp_len -= record_size;
 		}
 	}
 

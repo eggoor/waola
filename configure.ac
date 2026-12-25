@@ -43,7 +43,11 @@ LT_INIT
 AC_PROG_CC
 PKG_PROG_PKG_CONFIG
 
+# FreeBSD scans the network through Berkeley Packet Filter, like macOS does.
+AM_CONDITIONAL([FREEBSD], [case "$host_os" in freebsd*) true ;; *) false ;; esac])
+
 # Checks for libraries.
+AC_SEARCH_LIBS([pthread_create], [pthread])
 
 # Checks for header files.
 AC_CHECK_HEADERS([malloc.h stdlib.h stddef.h string.h stdint.h stdarg.h stdio.h \

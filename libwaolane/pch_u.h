@@ -1,5 +1,8 @@
 #pragma once
 
+#include <sys/socket.h>
+#include <netinet/in.h>
+
 #include <time.h>
 #include <stdint.h>
 #include <string.h>
@@ -17,7 +20,7 @@
 
 #include <netinet/if_ether.h>
 
-#if defined(__APPLE__) || defined(__MACH__)
+#if defined(__APPLE__) || defined(__MACH__) || defined(__FreeBSD__)
 #include "pch_m.h"
 #elif defined (__linux__) || defined(__linux) || defined(linux)
 #include "pch_l.h"
